@@ -1,7 +1,8 @@
 import axios from "axios";
 import { obtenerSessionID } from "../utils/encryptToken";
 
-const baseURL = import.meta.env.VITE_API_URL;
+const baseURL =
+  import.meta.env.VITE_API_URL || "https://api.maxximundo.com/api/";
 
 const api = axios.create({
   baseURL: baseURL,
