@@ -755,6 +755,43 @@ const StockText = styled.span`
   }
 `;
 
+// Columna a la derecha del encabezado: badge de stock y, debajo, el de código de proveedor
+const StockColumn = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+`;
+
+const ProviderCodeBadge = styled.div`
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  padding: 3px 6px;
+  border-radius: 8px;
+  width: fit-content;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: ${({ theme }) => theme.colors.textSecondary || theme.colors.text};
+  background: ${({ theme }) => `${theme.colors.textSecondary || theme.colors.text}10`};
+  border: 1px solid
+    ${({ theme }) => `${theme.colors.textSecondary || theme.colors.text}20`};
+
+  @media (max-width: 768px) {
+    font-size: 0.6rem;
+    padding: 2px 5px;
+    border-radius: 6px;
+    max-width: 110px;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 0.55rem;
+  }
+`;
+
 const StockIcon = styled.div`
   display: flex;
   align-items: center;
@@ -1176,6 +1213,15 @@ const ProductCard = ({
     PRODUCT_LINE_CONFIG[product.lineaNegocio] ||
     PRODUCT_LINE_CONFIG.DEFAULT;
 
+  // Código de proveedor (dit_codigoproveedor); 'UF' y vacío significan sin dato
+  const codigoProveedorRaw = String(
+    product.originalData?.DMA_CODIGOPROVEEDOR ?? ""
+  ).trim();
+  const codigoProveedor =
+    codigoProveedorRaw && codigoProveedorRaw.toUpperCase() !== "UF"
+      ? codigoProveedorRaw
+      : "";
+
   // Función para renderizar el contenido del stock
   const renderStockContent = () => {
     if (product.stock === 0) {
@@ -1272,14 +1318,21 @@ const ProductCard = ({
                   {product.empresa || product.empresaId}
                 </Enterprise>
               </BrandEnterpriseContainer>
-              <StockIndicator $inStock={product.stock > 0} $lowStock={false}>
-                {/* {product.stock > 0 && product.stock < 100 && (
-                  <StockDot $inStock={product.stock > 0} />
-                )} */}
-                <StockText $inStock={product.stock > 0} $lowStock={false}>
-                  {renderStockContent()}
-                </StockText>
-              </StockIndicator>
+              <StockColumn>
+                <StockIndicator $inStock={product.stock > 0} $lowStock={false}>
+                  {/* {product.stock > 0 && product.stock < 100 && (
+                    <StockDot $inStock={product.stock > 0} />
+                  )} */}
+                  <StockText $inStock={product.stock > 0} $lowStock={false}>
+                    {renderStockContent()}
+                  </StockText>
+                </StockIndicator>
+                {codigoProveedor && (
+                  <ProviderCodeBadge title={`Código proveedor: ${codigoProveedor}`}>
+                    {codigoProveedor}
+                  </ProviderCodeBadge>
+                )}
+              </StockColumn>
             </TopRow>
 
             <ProductName onClick={handleViewDetails} $restricted={restricted}>
