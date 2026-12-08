@@ -664,10 +664,14 @@ const useCatalogFlow = (
         const name = (product.name || "").toLowerCase();
         const brand = (product.brand || "").toLowerCase();
         const category = (product.specs?.categoria || "").toLowerCase();
+        const codigoProveedor = String(
+          product.originalData?.DMA_CODIGOPROVEEDOR || ""
+        ).toLowerCase();
         return (
           name.includes(query) ||
           brand.includes(query) ||
-          category.includes(query)
+          category.includes(query) ||
+          codigoProveedor.includes(query)
         );
       });
     }
@@ -1100,12 +1104,16 @@ const useCatalogFlow = (
         const brand = (product.brand || "").toLowerCase();
         const category = (product.specs?.categoria || "").toLowerCase();
         const description = (product.description || "").toLowerCase();
+        const codigoProveedor = String(
+          product.originalData?.DMA_CODIGOPROVEEDOR || ""
+        ).toLowerCase();
 
         return (
           name.includes(query) ||
           brand.includes(query) ||
           category.includes(query) ||
-          description.includes(query)
+          description.includes(query) ||
+          codigoProveedor.includes(query)
         );
       });
     }
@@ -1169,12 +1177,16 @@ const useCatalogFlow = (
               const brand = (product.brand || "").toLowerCase();
               const category = (product.specs?.categoria || "").toLowerCase();
               const description = (product.description || "").toLowerCase();
+              const codigoProveedor = String(
+                product.originalData?.DMA_CODIGOPROVEEDOR || ""
+              ).toLowerCase();
 
               return (
                 name.includes(query) ||
                 brand.includes(query) ||
                 category.includes(query) ||
-                description.includes(query)
+                description.includes(query) ||
+                codigoProveedor.includes(query)
               );
             });
           }
