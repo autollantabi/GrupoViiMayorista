@@ -6,6 +6,29 @@ import catalogFlowConfig from "../config/catalogFlow.json";
 // Array vacío estable para evitar crear nuevas referencias en cada render
 const EMPTY_ARRAY = [];
 
+// Minúsculas, sin acentos y solo letras/números: "RTM02-40", "rtm02 40" y "RTM0240" quedan igual
+const normalizarBusqueda = (texto) =>
+  String(texto || "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+
+// Un producto coincide si el texto buscado (sin símbolos) está en su nombre, marca, categoría,
+// código de proveedor o, opcionalmente, descripción
+const coincideConBusqueda = (product, query, incluirDescripcion = false) => {
+  const q = normalizarBusqueda(query);
+  if (!q) return true;
+  const campos = [
+    product.name,
+    product.brand,
+    product.specs?.categoria,
+    product.originalData?.DMA_CODIGOPROVEEDOR,
+  ];
+  if (incluirDescripcion) campos.push(product.description);
+  return campos.some((campo) => normalizarBusqueda(campo).includes(q));
+};
+
 const useCatalogFlow = (
   empresaName = null,
   empresaProducts = null,
@@ -659,21 +682,9 @@ const useCatalogFlow = (
 
     // Aplicar búsqueda por texto desde la URL
     if (urlSearchQuery.trim()) {
-      const query = urlSearchQuery.toLowerCase().trim();
-      filtered = filtered.filter((product) => {
-        const name = (product.name || "").toLowerCase();
-        const brand = (product.brand || "").toLowerCase();
-        const category = (product.specs?.categoria || "").toLowerCase();
-        const codigoProveedor = String(
-          product.originalData?.DMA_CODIGOPROVEEDOR || ""
-        ).toLowerCase();
-        return (
-          name.includes(query) ||
-          brand.includes(query) ||
-          category.includes(query) ||
-          codigoProveedor.includes(query)
-        );
-      });
+      filtered = filtered.filter((product) =>
+        coincideConBusqueda(product, urlSearchQuery)
+      );
     }
 
     setFilteredProducts(filtered);
@@ -1098,24 +1109,9 @@ const useCatalogFlow = (
 
     // Aplicar búsqueda por texto desde la URL si existe (para que los conteos sean consistentes)
     if (urlSearchQuery.trim()) {
-      const query = urlSearchQuery.toLowerCase().trim();
-      baseFilteredProducts = baseFilteredProducts.filter((product) => {
-        const name = (product.name || "").toLowerCase();
-        const brand = (product.brand || "").toLowerCase();
-        const category = (product.specs?.categoria || "").toLowerCase();
-        const description = (product.description || "").toLowerCase();
-        const codigoProveedor = String(
-          product.originalData?.DMA_CODIGOPROVEEDOR || ""
-        ).toLowerCase();
-
-        return (
-          name.includes(query) ||
-          brand.includes(query) ||
-          category.includes(query) ||
-          description.includes(query) ||
-          codigoProveedor.includes(query)
-        );
-      });
+      baseFilteredProducts = baseFilteredProducts.filter((product) =>
+        coincideConBusqueda(product, urlSearchQuery, true)
+      );
     }
 
     // Duplicados permitidos según requerimiento
@@ -1171,24 +1167,9 @@ const useCatalogFlow = (
 
           // Aplicar búsqueda por texto desde la URL si existe (igual que en filteredProducts)
           if (urlSearchQuery.trim()) {
-            const query = urlSearchQuery.toLowerCase().trim();
-            filteredForCount = filteredForCount.filter((product) => {
-              const name = (product.name || "").toLowerCase();
-              const brand = (product.brand || "").toLowerCase();
-              const category = (product.specs?.categoria || "").toLowerCase();
-              const description = (product.description || "").toLowerCase();
-              const codigoProveedor = String(
-                product.originalData?.DMA_CODIGOPROVEEDOR || ""
-              ).toLowerCase();
-
-              return (
-                name.includes(query) ||
-                brand.includes(query) ||
-                category.includes(query) ||
-                description.includes(query) ||
-                codigoProveedor.includes(query)
-              );
-            });
+            filteredForCount = filteredForCount.filter((product) =>
+              coincideConBusqueda(product, urlSearchQuery, true)
+            );
           }
 
           // Ahora contar cuántos productos tendrían este valor específico
